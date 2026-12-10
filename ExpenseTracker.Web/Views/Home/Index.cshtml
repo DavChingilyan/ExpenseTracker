@@ -8,35 +8,69 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0">Financial Overview</h2>
-    <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary">
-        + New Transaction
-    </a>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#quickIncomeModal">
+            + Quick Income
+        </button>
+        <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary">
+            + New Transaction
+        </a>
+    </div>
 </div>
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm border-start border-success border-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-secondary border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted text-uppercase small">Total Income</h6>
-                <h3 class="text-success fw-bold mb-0">+@Model.TotalIncome.ToString("N2")</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="text-muted text-uppercase small mb-0">Starting Money</h6>
+                    <a asp-action="Setup" class="small text-decoration-none">Edit</a>
+                </div>
+                <h4 class="text-dark fw-bold mt-2 mb-0">@Model.InitialBalance.ToString("N2") @Model.Currency</h4>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm border-start border-danger border-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-success border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted text-uppercase small">Total Expense</h6>
-                <h3 class="text-danger fw-bold mb-0">-@Model.TotalExpense.ToString("N2")</h3>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="text-muted text-uppercase small mb-0">Total Income</h6>
+                    <button type="button" class="btn btn-sm btn-outline-success py-0 px-2"
+                            data-bs-toggle="modal" data-bs-target="#quickIncomeModal">
+                        + Add
+                    </button>
+                </div>
+                <h4 class="text-success fw-bold mt-2 mb-1">+@Model.TotalIncome.ToString("N2") @Model.Currency</h4>
+                @if (Model.TotalIncome > 0)
+                {
+                    <small class="text-muted">Savings rate: <strong>@Model.SavingsRate%</strong></small>
+                }
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm border-start border-primary border-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-danger border-4 h-100">
             <div class="card-body">
-                <h6 class="text-muted text-uppercase small">Current Balance</h6>
-                <h3 class="@(Model.Balance >= 0 ? "text-primary" : "text-danger") fw-bold mb-0">
-                    @Model.Balance.ToString("N2")
-                </h3>
+                <h6 class="text-muted text-uppercase small mb-0">Total Expense</h6>
+                <h4 class="text-danger fw-bold mt-2 mb-0">-@Model.TotalExpense.ToString("N2") @Model.Currency</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-primary border-4 h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small mb-0">Current Balance</h6>
+                <h4 class="@(Model.Balance >= 0 ? "text-primary" : "text-danger") fw-bold mt-2 mb-0">
+                    @Model.Balance.ToString("N2") @Model.Currency
+                </h4>
             </div>
         </div>
     </div>
@@ -86,7 +120,7 @@
                                     <td><span class="badge bg-secondary">@item.Category.Name</span></td>
                                     <td class="text-muted">@(item.Description ?? "-")</td>
                                     <td class="text-end fw-bold @(isIncome ? "text-success" : "text-danger")">
-                                        @(isIncome ? "+" : "-")@item.Amount.ToString("N2")
+                                        @(isIncome ? "+" : "-")@item.Amount.ToString("N2") @Model.Currency
                                     </td>
                                 </tr>
                             }
@@ -98,6 +132,40 @@
                     <p class="text-muted text-center my-5">No transactions recorded yet.</p>
                 }
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Income Modal -->
+<div class="modal fade" id="quickIncomeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold">+ Add Money / Income</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="QuickAddIncome" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Income Source</label>
+                        <select name="categoryId" asp-items="Model.IncomeCategories" class="form-select" required>
+                            <option value="">-- Select Source (Salary, Freelance, etc.) --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Amount (@Model.Currency)</label>
+                        <input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-lg" placeholder="0.00" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Where did it come from? (Note)</label>
+                        <input type="text" name="description" class="form-control" placeholder="e.g., Monthly salary, Client payment, Gift" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add to Balance</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

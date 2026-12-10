@@ -7,19 +7,37 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0">Transactions</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Add Transaction</a>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportCsv"
+           asp-route-categoryId="@ViewBag.SelectedCategoryId"
+           asp-route-fromDate="@ViewBag.FromDate"
+           asp-route-toDate="@ViewBag.ToDate"
+           class="btn btn-outline-success">
+            Export CSV
+        </a>
+        <a asp-action="Create" class="btn btn-primary">+ Add Transaction</a>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        <form method="get" asp-action="Index" class="row g-2 align-items-center">
-            <div class="col-md-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Category</label>
                 <select name="categoryId" class="form-select" asp-items="ViewBag.Categories">
                     <option value="">-- All Categories --</option>
                 </select>
             </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-outline-primary">Filter</button>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">From Date</label>
+                <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">To Date</label>
+                <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
                 <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
             </div>
         </form>
@@ -58,6 +76,7 @@
                                 @(isIncome ? "+" : "-")@item.Amount.ToString("N2")
                             </td>
                             <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">Edit</a>
                                 <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                       onsubmit="return confirm('Delete this transaction?');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

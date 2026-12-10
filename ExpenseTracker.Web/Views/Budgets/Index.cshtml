@@ -1,0 +1,100 @@
+﻿@model IEnumerable<ExpenseTracker.Models.ViewModels.BudgetItemViewModel>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Monthly Budgets";
+    int selectedMonth = ViewBag.SelectedMonth;
+    int selectedYear = ViewBag.SelectedYear;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Monthly Budgets</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Set Budget</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="month" class="form-select">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        var monthName = CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m);
+                        <option value="@m" selected="@(m == selectedMonth)">@monthName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="year" value="@selectedYear" class="form-control" min="2020" max="2100" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Show</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            var barColor = item.UsagePercentage >= 100
+            ? "bg-danger"
+            : item.UsagePercentage >= 75
+            ? "bg-warning"
+            : "bg-success";
+
+            var barWidth = Math.Min(item.UsagePercentage, 100);
+
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold mb-0">@item.CategoryName</h5>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                  onsubmit="return confirm('Remove this budget limit?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </div>
+
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Spent: <strong class="text-dark">@item.SpentAmount.ToString("N2")</strong></span>
+                            <span>Limit: <strong class="text-dark">@item.MonthlyLimit.ToString("N2")</strong></span>
+                        </div>
+
+                        <div class="progress mb-2" style="height: 12px;">
+                            <div class="progress-bar @barColor" role="progressbar"
+                                 style="width: @barWidth.ToString(CultureInfo.InvariantCulture)%"
+                                 aria-valuenow="@item.UsagePercentage" aria-valuemin="0" aria-valuemax="100">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small">
+                            <span class="fw-semibold @(item.UsagePercentage >= 100 ? "text-danger" : "text-muted")">
+                                @item.UsagePercentage% used
+                            </span>
+                            @if (item.RemainingAmount >= 0)
+                            {
+                                <span class="text-success fw-semibold">@item.RemainingAmount.ToString("N2") remaining</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger fw-bold">Over budget by @Math.Abs(item.RemainingAmount).ToString("N2")</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">No budgets configured for this month.</p>
+            <a asp-action="Create" class="btn btn-primary">Set Your First Budget</a>
+        </div>
+    </div>
+}

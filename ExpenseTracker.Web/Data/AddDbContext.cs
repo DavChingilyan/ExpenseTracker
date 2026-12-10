@@ -1,5 +1,6 @@
 ﻿using ExpenseTracker.Models.Entities;
 using ExpenseTracker.Web.Models.Enums;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseTracker.Data;
@@ -13,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<AccountSetting> AccountSettings => Set<AccountSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +26,10 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Budget>()
             .Property(b => b.MonthlyLimit)
+            .HasColumnType("decimal(18,2)");
+
+        modelBuilder.Entity<AccountSetting>()
+            .Property(a => a.InitialBalance)
             .HasColumnType("decimal(18,2)");
 
         var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
